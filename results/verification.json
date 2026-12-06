@@ -1,0 +1,33 @@
+{
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "axiom_free_declarations": 56,
+  "cxx": "Apple clang version 16.0.0 (clang-1600.0.26.6)",
+  "grid_trials": 120000,
+  "grid_paths_per_trial": 16,
+  "exterior_lazy_law_returns": 786432,
+  "real_cylinder_draws": 140000,
+  "clean_cylinders_per_policy": 106141,
+  "canonical_policy_and_decoder_combinations": 4,
+  "result_sha256": {
+    "archive.csv": "97ec5eeb64c946eec55824d66a56418e30831b073835f1f27a35df290ed5ea7f",
+    "audit.json": "c991008b168ad99fba8180adca7c6408741ff089096150c6536aed851bf9730a",
+    "before-inner-archive.csv": "718d3b198cc9cbd9385b5744aedb31caa14b5de1cfa5e8f532dc12edc61f0522",
+    "before-inner-cases.csv": "5c87d05e0456fc188d7f14e9f8ce1ce7b26888e37fd6a177ddea0f2286994817",
+    "canonical.csv": "db5843be411704fcf5dec86263d1234cf2e5515313924964dbbe55a026fa6b8e",
+    "cases.csv": "f10fe0f4fc2c29ab82c1c30a3eb124ead65096135813d3502ed0450c036925a5",
+    "exact.csv": "7d83f961bcedc0e1cc71426fdc2627d0831276df53fe834d9d61857be7115623",
+    "exterior.csv": "b9b6f4891daf1eb043a585e55fa50d6bc48dcbb8d9646a7460f6f381ca036274",
+    "fiber-census.csv": "c3b8efa7d5ad4458b2be73610f7fb7adb4b7c3807bee267a75e42a87260eaed2",
+    "finite.json": "03e1a0ac78c5b3f0135b7748060338eea018b8b0017ce69d84802674572b07cb",
+    "lean.txt": "26bd45c8d8f0f360a6f5a0cd5de65143cc8fcdf61539fe612fc3001099b3b259",
+    "merge-2100504.tsv": "5e048d6ff605c8cba0d473c07af1da3f934bb2e428f41bfbd1ec7a18702b0de1",
+    "merge-2101982.tsv": "22efb0a21a3bd396f07ae6d501bd97d3e25442afe953169480d89d6d3f27904b",
+    "merge-2102617.tsv": "24a5db919c626b6105da3e149d8c4ff0d86f4996f5b7d4988db0e4025affcc03",
+    "occupied-3209309.tsv": "8a52d206265b687215050e6098346a9a76da76023c30a28c0c17ea43777115e0",
+    "regression-cases.csv": "be5a383d7d55ec586a64680449a65c0a6baaefd0c5144902076cc72a42f55bcb",
+    "regression.csv": "1aa930df8f80f91d6fc5cfd32ba937c859b6db3ce056a93b8f0ef6c1230c3d1a",
+    "repair-bounds.csv": "a5a11ee5d2a1d856fe87c52f38e6ddac12d8742cc2fa689b7daefdc6a5f43aee"
+  },
+  "archived_baseline_masks_matched": true,
+  "grid_trials_replayed": 120000
+}

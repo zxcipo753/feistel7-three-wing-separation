@@ -1,0 +1,903 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=27mm,right=27mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{capt-of}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A Three-Query Simulator Separation for Seven-Round Feistel},
+ pdfauthor={Qian Peng and Peiwei Wu},
+ pdfsubject={Indifferentiability and transcript probabilities for Feistel simulators},
+ pdfkeywords={Feistel networks, indifferentiability, simulator separation, H-coefficients}}
+\definecolor{ink}{HTML}{23323C}
+\definecolor{teal}{HTML}{175C64}
+\definecolor{rust}{HTML}{884626}
+\definecolor{pale}{HTML}{EDF4F3}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Real}{\mathsf{R}}
+\newcommand{\Sim}{\mathsf{S}}
+\newcommand{\Id}{\mathsf{I}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\F}{\mathcal F}
+\newcommand{\tw}{\textsf{ThreeWingRepair}}
+\newcommand{\bi}{\textsf{before-inner}}
+\newcommand{\ps}{\textsf{private\_after\_source}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\subhead}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\bits}{\{0,1\}}
+\setlength{\parindent}{1.15em}
+\setlength{\tabcolsep}{6pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A Three-Query Simulator Separation\\[3pt] for Seven-Round Feistel\par}
+\vspace{11pt}
+{\large \href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}$^{*}$\qquad
+\href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}\par}
+\vspace{4pt}
+{\small $^{*}$Corresponding author\quad
+\href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}\par}
+{\small ORCID\quad 0009-0009-2486-2485\quad$\cdot$\quad 0009-0008-3096-1669\par}
+\vspace{5pt}
+{\small 7 December 2026}
+\end{center}
+
+\begin{abstract}
+We give a simulator-class separation for seven-round Feistel. With $N=2^n\ge4$,
+two forward construction queries, one inverse query and at most twelve exterior
+round queries distinguish real Feistel from each of six deferred \tw{} policies
+with public-transcript total variation
+$1-(N^3-2)/[(N^2-1)(N^2-2)]$. Among exterior-only observers making at most
+two construction queries, the exact optimum is $1/N-1/(N^2-1)$.
+Peeling the two outer rounds on each side exposes the classical bidirectional
+three-round distinction. Counting its complete transcript gives an ideal-to-real
+likelihood ratio of order $1/N$ on real mass $1-1/N$.
+A change of schedule certifies a pending path just before its opposite inner
+word becomes public. For the same three-query observer we prove upper bounds
+of $0.011167$ at $n=12$ and $0.000702$ at $n=16$.
+Recorded failures show how two paths can demand incompatible values of a
+single round cell. Full indifferentiability security of the revised simulator
+against unrestricted adaptive observers remains open.
+\end{abstract}
+
+\section{Introduction}
+A Feistel simulator answers public round queries while an observer can
+evaluate a permutation in either direction \cite{mrh}. A natural time
+to complete a partial path is the first request for a middle round
+value. Four public exterior functions let the observer test that
+decision earlier. Peeling two rounds from each side exposes a three-round
+permutation. Two forward images of this permutation determine one half
+of a chosen inverse image. This is the classical inverse-access
+distinction for three-round Feistel \cite{lr,knudsen}. The question
+here is how much probability the simulator assigns to each transcript
+when it must also supply the exterior functions.
+
+The role of the simulator is central to the known round bounds.
+Holenstein, K\"unzler and Tessaro identified a flaw in an earlier
+six-round simulation proof and proved indifferentiability at fourteen
+rounds \cite{hkt}. Dai and Steinberger obtained an eight-round theorem
+with advantage $O(q^8/2^n)$ \cite[Theorem~1]{ds}. Paul's thesis states
+an $O(q^{13}/2^n)$ theorem for its seven-round simulator
+$\mathsf{Sim}_7$ \cite[Ch.~6, Theorem~4, p.~56]{paul}.
+At six rounds, Nandi's GAPS lecture describes a simulation based on
+ordering lines and reports an $O(q^{13}/2^n)$ bound
+\cite[slides 53, 66]{nandi}. Our class is defined by the timing and
+eligibility rules in Section~\ref{sec:exterior}. Applying the separation
+to another simulator would require establishing its exterior law.
+
+The six deferred \tw{} policies can probe the ideal permutation and
+cache the answers. With no public middle request, all six still leave
+their exterior replies independent of that permutation. We compute the
+exact transcript distance for the resulting three-query observer and
+the best advantage of any two-query observer with exterior access.
+Completing a pending path one exterior call earlier reduces the
+three-query distance from $1-O(1/N)$ to $O(1/N)$. This is a
+simulator-class separation. Full indifferentiability security of the
+\bi{} refinement against unrestricted adaptive observers remains open.
+
+\newpage
+\section{The exterior transcript}\label{sec:exterior}
+Let $\W=\bits^n$, $N=2^n$, $M=N^2$, and $T_i(x,y)=(y,x\oplus F_i(y))$.
+For a path write its successive words $x_0,\ldots,x_8$, where
+$x_{i+1}=x_{i-1}\oplus F_i(x_i)$. The real construction is
+$P=T_7\cdots T_1$ with independent uniform functions $F_i:\W\to\W$.
+In the ideal game $P$ is a uniform permutation of $\W^2$.
+The observer can query $P,P^{-1}$ and the seven round interfaces. The
+simulator answers the round interfaces, has ordinary bidirectional oracle
+access to $P$, and learns of its own permutation calls. The observer's
+direct construction calls are private to the observer. A public
+transcript records its queries, directions and replies. For normalized
+laws $A,B$ on such transcripts we use
+$\TV(A,B)=\sum_\tau(A(\tau)-B(\tau))_+$.
+
+\subhead{Deferred policies}
+A \emph{left collar} consists of public cells $F_1(x_1),F_2(x_2)$.
+They determine the input $(x_2\oplus F_1(x_1),x_1)$ and the inner pair
+$(x_2,x_1\oplus F_2(x_2))$. Its permutation image supplies
+$(x_7,x_8)$. Knowing $F_7(x_7)$ as well determines $x_6$ and
+creates a \emph{demand} to complete this path. A right collar reverses
+the construction. In one eligibility rule the opposite outer word must
+be public. In the private-target rule a previously installed private
+value also suffices. In either orientation the source middle round is
+$3$ or $5$, and the opposite inner round is $6$ or $2$, respectively.
+
+There are three deferred schedules. \emph{After source} serves a pending
+demand once its source middle cell is public. \emph{After middle} also
+requires the resulting $F_4$ cell to be public. \emph{Before source}
+adds to after source a pass just before the first public read of a
+matching source cell. Each schedule is paired with both eligibility rules.
+The private-target version of after source is \ps. The sweep that
+completes middle rows needs an activated middle cell. A separate
+boundary procedure can register constraints on $F_3,F_5$ after
+permutation probes, and uses their values on queries to those rounds.
+
+\begin{lemma}[Exterior reduction]\label{lem:peel}
+Let $L=T_2T_1$, $R=T_7T_6$, and $G=R^{-1}PL^{-1}$. On exterior-only
+histories of any deferred policy, the joint experiment consists of four
+independent exterior functions and an independent uniform $G$. In the
+real game those same exterior functions are independent of
+$G=T_5T_4T_3$.
+\end{lemma}
+\begin{proof}
+Before any public middle query there is no activated middle row. A
+collar can cause a lookup of $P^{\pm1}$ and enter the waiting list, but
+every deferred attempt requires a public middle request. The boundary
+constraints have no exterior readout. Induction on the public calls
+therefore gives an independent uniform word on each first exterior
+query and its stored value on a repeat. This induction uses ideal random
+tapes for the simulator coins. Conditional on all four exterior functions,
+$P\mapsto R^{-1}PL^{-1}$ is a bijection on permutations. In the real
+game cancellation of the four exterior rounds gives the stated $G$.
+\end{proof}
+
+For a forward record, the observer evaluates $L^{-1}$ by querying rounds
+$2,1$, calls $P$, then peels $R$ by querying rounds $7,6$.
+For an inverse record it uses rounds $6,7$, calls $P^{-1}$, then uses
+rounds $1,2$. Each record costs at most four exterior queries. Fixing
+the effective transcript of the three calls to $G^{\pm1}$ leaves the
+same distribution of exterior functions in both games. Combining them
+with the effective transcript reconstructs all physical calls. Conversely,
+the physical transcript recovers every effective reply. Thus adjoining
+the actual exterior calls preserves both total variation and the
+likelihood ratio on each public leaf of positive real mass.
+
+\begin{center}
+\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,
+ block/.style={draw=ink!75,line width=.6pt,rounded corners=2pt,minimum height=8mm,inner xsep=7pt},
+ edge/.style={line width=.82pt,teal,-{Stealth[length=2mm]}},
+ tag/.style={font=\scriptsize,fill=white,inner sep=1.3pt}]
+\node[block] (L) at (1.65,3.35) {$L=T_2T_1$};
+\node[block,fill=pale] (G) at (6.75,3.35) {$G=T_5T_4T_3$ in the real game};
+\node[block] (R) at (12,3.35) {$R=T_7T_6$};
+\draw[edge] (L)--node[tag,above] {$(\ell,a)$} (G);
+\draw[edge] (G)--node[tag,above] {$(c,d)$} (R);
+\draw[ink!35] (0,2.58)--(13.45,2.58);
+\node[anchor=west,font=\small\bfseries] at (0,2.21) {Middle addresses};
+\node[anchor=west,font=\small\bfseries] at (5.56,2.21) {One forward demand};
+\node[anchor=east] (a) at (.75,1.23) {$a$};
+\node[anchor=east] (ap) at (.75,.02) {$a'$};
+\node[anchor=west] (cp) at (4.38,1.23) {$c'$};
+\node[anchor=west] (c) at (4.38,.02) {$c$};
+\draw[edge] (a)--node[tag,above]{second, $b'$} (cp);
+\draw[edge] (a)--node[tag,sloped,above]{first, $b$} (c);
+\draw[edge,rust] (c)--node[tag,below]{inverse, $b'$} (ap);
+\node[anchor=west,font=\scriptsize] at (5.56,1.61) {Public call};
+\node[anchor=west,font=\scriptsize] at (8.48,1.61) {Private after source};
+\node[anchor=west,font=\scriptsize] at (11.30,1.61) {Before inner};
+\draw[ink!45] (5.56,1.40)--(13.45,1.40);
+\node[anchor=west] at (5.56,1.12) {$F_7(u)$ returns};
+\node[anchor=west] at (8.48,1.12) {pending};
+\node[anchor=west] at (11.30,1.12) {pending};
+\node[anchor=west] at (5.56,.56) {before $F_6(d)$};
+\node[anchor=west] at (8.48,.56) {wait};
+\node[anchor=west,text=teal] at (11.30,.56) {certify};
+\node[anchor=west] at (5.56,.00) {$F_6(d)$ returns};
+\node[anchor=west] at (8.48,.00) {fresh draw};
+\node[anchor=west,text=teal] at (11.30,.00) {fixed word};
+\end{tikzpicture}
+\captionof{figure}{The exterior decomposition and the three queries. Each
+edge joins an $F_3$ address to an $F_5$ address and carries its $F_4$
+index. When $c\ne c'$, the edges form a tree, yet the second and inverse
+paths share $b'$. At right, the opposite inner cell is fresh and the
+matching forward demand is unique. The reverse case exchanges rounds
+$7,6$ with rounds $1,2$.}\label{fig:tree}
+\end{minipage}
+\end{center}
+
+\section{Three queries and the two-query optimum}
+Fix $\ell,a\in\W$ and $\Delta\in\W\setminus\{0\}$. The first two queries
+share the $F_3$ address $a$. The inverse query keeps the first image's
+$F_5$ address $c$ and changes its other half by $\Delta$. This makes its
+$F_4$ address coincide with that of the second path
+(Figure~\ref{fig:tree}). Write the three replies as
+\begin{equation}
+ (c,d)=G(\ell,a),\qquad
+ (c',d')=G(\ell\oplus\Delta,a),\qquad
+ (j,a')=G^{-1}(c,d\oplus\Delta).
+ \label{eq:observer}
+\end{equation}
+Let $\Real$ be the real public law and $\Id$ the public law for any of
+the six deferred policies. A repeated input-output pair still counts as
+a call whenever the observer requests it.
+
+\begin{theorem}[Three-query separation]\label{thm:main}
+For $N\ge4$, the three construction calls in \eqref{eq:observer} and at
+most twelve exterior calls give
+\[
+ \TV(\Real,\Id)=1-\frac{N^3-2}{(N^2-1)(N^2-2)}.
+\]
+On every real public leaf with $c\ne c'$, the ratio $\Id(\tau)/\Real(\tau)$
+is $N^3/[(N^2-1)(N^2-2)]$. These leaves carry real mass $1-1/N$.
+On the remaining real leaves the ratio is $N/(N^2-1)$.
+\end{theorem}
+\begin{proof}
+Set $f=F_3$, $g=F_4$, $h=F_5$. The forward equations are
+\[
+\begin{array}{lll}
+ b=\ell\oplus f(a),&c=a\oplus g(b),&d=b\oplus h(c),\\
+ b'=b\oplus\Delta,&c'=a\oplus g(b'),&d'=b'\oplus h(c').
+\end{array}
+\]
+Starting back from $(c,d\oplus\Delta)$ first recovers
+$d\oplus\Delta\oplus h(c)=b'$. The next word is consequently
+$a'=c\oplus g(b')=a\oplus c\oplus c'$. If $c=c'$ then
+$d'=d\oplus\Delta$ and the inverse query returns the second input.
+Otherwise $a'\ne a$ and $j=b'\oplus f(a')$ is uniform. In particular
+the equality for $a'$ alone does not characterize the real support. One
+must also test the far-word relation whenever $c=c'$.
+
+Fix the first image $U=(c,d)$, uniform in both worlds. In the ideal
+experiment there are $M-1$ possible second images. If the inverse query
+is fresh its preimage is uniform among the $M-2$ unused inputs.
+Give every second image $M-2$ tickets, including the repeated case.
+The entries in the last two columns count tickets \emph{per second image}.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Second image & Choices & Satisfies equality & In real support\\
+\midrule
+$(c,d\oplus\Delta)$ & $1$ & $M-2$ & $M-2$\\
+First half $c$, other far word & $N-2$ & $N-2$ & $0$\\
+First half different from $c$ & $M-N$ & $N$ & $N$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the middle row both excluded inputs have half $a$. In the last row
+the prescribed half differs from $a$, leaving all $N$ first halves.
+Thus the equality alone has ideal probability
+$(N^2+2N-2)/[(N+1)(N^2-2)]$. The ideal probability of the whole real
+support is $(N^3-2)/[(M-1)(M-2)]$.
+
+It remains to show that support membership is the optimal test.
+On $c\ne c'$, fix a compatible leaf and one value of $b$. It specifies
+two cells in each of $f,g,h$. The input addresses within each function
+are distinct and the six specified replies suffice to realize the leaf.
+The $N$ choices of $b$ are disjoint, so this effective leaf has real
+probability $N\cdot N^{-6}=N^{-5}$. Its ideal probability is
+$1/(M)_3$, where $(s)_k=s(s-1)\cdots(s-k+1)$.
+On the repeat branch the real probability of a particular first image
+and the implied replies is $1/(MN)$, since the independent $g$ values
+agree with probability $1/N$. The ideal probability is $1/[M(M-1)]$.
+Dividing gives the two ratios in the theorem. Both are below one for
+$N\ge4$, so $\sum_\tau\min(\Real(\tau),\Id(\tau))$ equals the ideal
+mass of the real support. Lemma~\ref{lem:peel} transfers this count to
+the complete public transcript.
+\end{proof}
+
+At $N=2$ the two ratios are $4/3$ and $2/3$, respectively.
+The equality always passes, while the transcript distance is $1/6$.
+At $n=12$ the exact distance of Theorem~\ref{thm:main} rounds to
+$0.99975586$. An exterior law at distance at most $\epsilon$ from $\Id$
+still gives a distance of at least $\TV(\Real,\Id)-\epsilon$ by the
+triangle inequality.
+
+\begin{theorem}[Two-query optimum]\label{thm:two}
+Among all observers with exterior primitive access and at most two
+adaptive construction calls, in either direction, the maximum transcript
+distance for the deferred policies is
+\[
+ t_0=\frac1N-\frac1{N^2-1}\qquad (N\ge 2).
+\]
+\end{theorem}
+\begin{proof}
+Give the observer all four exterior functions at the outset. The
+remaining construction is $G$ with the independent law of
+Lemma~\ref{lem:peel}. The first query has a uniform reply in either
+direction. Condition on this pair and, temporarily, on its internal
+middle index. These data fix one cell in each of the three round
+functions. For a second forward query the difference $(x,y)$ from
+the recorded input propagates through one round as
+\[
+ (x,y)\longmapsto
+ \begin{cases}
+ (0,x),&y=0,\\
+ (y,Z),&y\ne0,
+ \end{cases}
+\]
+where each innovation $Z$ is uniform and independent of earlier rounds.
+At a shared address the same value cancels. At a fresh address its
+independent value masks the incoming difference. The transition does
+not depend on the first row's internal index. For an inverse query,
+exchange the coordinates at both ends and reverse the round functions.
+The argument applies even when the first call was inverse, since its
+conditioning data prescribe the same input-output pair. A repeat has
+conditional distance zero.
+
+For $y=0$ and $x\ne0$, three steps give $(0,x)$ with weight $1/N$ and
+each pair with nonzero first half with weight $1/N^2$. The remaining
+pairs have zero weight. Against the uniform weight $1/(M-1)$ of each
+nonzero ideal difference only $(0,x)$ has positive excess, giving $t_0$.
+
+For $y\ne0$ let the first innovation be $U$. If $U=0$ the output is
+$(y,Z)$. If $U\ne0$ the next innovation $V$ gives $(0,U)$ when
+$V=0$ and $(V,Z)$ when $V\ne0$. Summing these disjoint alternatives
+gives the law of the output difference $D$ at each nonzero $(s,t)$ as
+\[
+ \Pr[D=(s,t)]=
+ \begin{cases}
+  1/N^2 & s=0,\ t\ne0,\\
+  (2N-1)/N^3 & s=y,\\
+  (N-1)/N^3 & s\notin\{0,y\}.
+ \end{cases}
+\]
+Only the $N$ atoms with $s=y$ have positive excess. Their combined excess
+is $t_1=(2N-1)/N^2-N/(M-1)$, and
+$t_0-t_1=(N-1)/[M(M-1)]>0$. The first histories have the same law,
+so averaging their conditional distances bounds every adaptive strategy
+by $t_0$. The fixed forward pair $(\ell,a),(\ell\oplus\Delta,a)$ attains
+it by testing for output difference $(0,\Delta)$.
+\end{proof}
+
+Thus three construction calls are necessary and sufficient for a
+constant gap as $n$ grows in this exterior-only model. Minimality with
+direct middle-round access is a separate question.
+
+\subhead{A real-side H-coefficient obstruction}
+The H-coefficient method compares probabilities of the same transcript
+\cite{patarin}. If $\Sim(\tau)\ge h\Real(\tau)$ on $H$ for $0\le h\le1$,
+then $\TV(\Real,\Sim)\le1-h\Real(H)$. For the deferred law $\Id$, take
+$E=\{c\ne c',\ a'=a\oplus c\oplus c'\}$. Write $\rho=N^3/[(M-1)(M-2)]$.
+Theorem~\ref{thm:main} gives $\Id(E)=\rho\Real(E)$ and
+$\Real(E)=1-1/N$. Even if $H$ is defined on a private augmentation
+of the transcript, summing a lower ratio $h>\rho$ over the good part
+projecting to $E$ gives
+\[
+ h\,\Real(H\cap E)\le\Id(E),\qquad
+ \Real(H^c)\ge (1-1/N)(1-\rho/h).
+\]
+A near-unit lower ratio would therefore discard almost all real mass.
+The deficit is already measured after summing every private history
+above each public leaf.
+
+\section{Completing a path before the opposite inner reply}
+In the forward order of Figure~\ref{fig:tree}, the $F_7$ reply supplies
+the last datum needed to complete a row. One more ordinary draw at
+$F_6$ would fix the remaining public word. The \bi{} rule gives the
+pending row a chance to determine that word. It starts from \ps{}
+and adds a pass just before the public read of a physically fresh
+$F_2(x)$ or $F_6(x)$. In the existing queue order it attempts demands
+whose opposite inner cell is the requested one, together with those
+already ready under after source. The pass continues if an earlier
+attempt installs the cell. Each attempted orientation is removed.
+Once a pair has a certificate, subsequent demands for that pair are
+discarded.
+
+\subhead{The row distribution}
+In forward coordinates let $(\ell,a)=(x_2,x_3)$, $b=x_4$, $c=x_5$,
+$d=x_6$, $u=x_7$. Given $\ell,a,d,u$, the selected $(b,c)$ must satisfy
+\begin{equation}
+ F_3(a)=\ell\oplus b,\quad F_4(b)=a\oplus c,\quad
+ F_5(c)=d\oplus b,\quad F_6(d)=u\oplus c. \label{eq:row}
+\end{equation}
+In reverse orientation exchange rounds $3,5$, exchange rounds $6,2$,
+and read the path from the other end. Fixed source and opposite-inner
+cells pin the two candidate words. For a feasible pair let $k$ count
+the already fixed lookups among the two interior constraints
+(the forward lookups are $F_4(b),F_5(c)$). Give that pair $N^k$ tickets.
+Indeed, conditional on any assignments to missing flank cells, each
+fresh interior constraint on independent uniform tables costs $1/N$.
+Infeasible pairs have weight zero. If the total $Z$ is positive,
+the simulator draws up to $2n+32$ independent ranks uniformly from
+$[0,2^{\lceil\log_2 Z\rceil})$. It accepts the first rank below $Z$
+and installs the four consistent requirements.
+An empty support or an exhausted cap leaves the tables intact.
+Middle values are held in reserve until their public read.
+
+\begin{proposition}[Permutation-query cost]\label{prop:cost}
+For $q_i$ distinct public addresses in round $i$ and $Q=\sum_i q_i$,
+the refined simulator makes at most $49Q^2/4$ physical permutation
+calls on every execution.
+\end{proposition}
+\begin{proof}
+Each public collar registers once, so there are at most
+$K=q_1q_2+q_6q_7$ oriented demands and $K$ attempts. The added pass
+only consults these demands. A certificate installs at most four cells,
+and a reserved middle value does not activate a row. For fixed public
+$F_4$ address $b$, an active triple $(a,b,c)$ obeys $c=a\oplus F_4(b)$,
+with $a,c$ in the public middle domains. Hence at most
+$q_4\min(q_3,q_5)\le Q^2$ middle rows activate. The sweep allows eight
+group attempts per newly activated row, then at most one single-row
+probe in each direction. Anchored probes are charged to a public
+round-four address and an address in round three or five, at most
+$2Q^2$ further calls. The two left-collar routines use the same
+permutation keys, and the cache coalesces duplicate probes. Thus the
+physical total is at most $12Q^2+K$. Finally
+$4K\le(q_1+q_2)^2+(q_6+q_7)^2\le Q^2$.
+\end{proof}
+
+A pointwise bound needs more than a consistent choice of wires. Even
+when a compatible hidden assignment exists, its probability can be too
+small. We count a family of compatible ideal histories over each real
+leaf, allowing all ranks that produce its last row and all permutation
+extensions on which unrelated collar probes stay out of the way.
+
+\begin{theorem}[Pointwise bound for the specified observer]\label{thm:repair}
+Use exactly the call order preceding Figure~\ref{fig:tree} and the
+observer \eqref{eq:observer}. Let $H$ consist of real-support leaves
+with $c\ne c'$ and three distinct addresses in each of rounds $1,2,6,7$.
+For $N\ge4$, set
+\begin{align*}
+ \gamma_N &=(1-1/N)^3(1-2/N)^4,&
+ C_N&=\frac{[(N(N-3))_6]^2}{(M-3)_{12}},\\
+ \eta_N&=N^{-(2n+32)},&
+ r_N&=C_N(1-\eta_N)\frac{N^7}{(N-1)(M)_3}.
+\end{align*}
+The \bi{} law $\Sim$ satisfies $\Real(H)=\gamma_N$ and
+$\Sim(\tau)\ge r_N\Real(\tau)$ for every $\tau\in H$. Consequently
+\begin{equation}
+ \TV(\Real,\Sim)\le 1-\gamma_N\min(1,r_N)
+ \le \min\!\left\{1,\frac{11}{N}+\frac{36(N-2)}{M-3}+\eta_N\right\}.
+ \label{eq:upper}
+\end{equation}
+The same bound holds for the private-target policy that serves every
+eligible demand immediately.
+\end{theorem}
+
+\begin{proof}
+\emph{Real transcripts.}
+The event $c\ne c'$ has probability $1-1/N$. Conditional on it,
+$j$ must avoid $\ell,\ell\oplus\Delta$, and $d'$ must avoid
+$d,d\oplus\Delta$. The two tests cost $2/N$ each on independent
+uniform words. These conditions give distinct addresses in rounds
+$2,6$. The three independent values of $F_2$ now yield three uniform
+$F_1$ addresses. The independent $F_6$ values do the same for $F_7$.
+Each triple is distinct with probability $(N)_3/N^3$.
+Multiplication gives $\gamma_N$. Augment a fixed $\tau\in H$ by $b$.
+Twelve exterior values and six middle values uniquely specify its
+eighteen addressed cells. Arbitrary values elsewhere extend it. The
+real mass of the augmented leaf is $N^{-18}$.
+
+\emph{Completing the permutation away from other collars.}
+First prescribe the three physical permutation pairs of $\tau$, at
+cost $1/(M)_3$. This counts them even if the simulator first looks
+them up on a private probe. Delete them, leaving $m=M-3$ unused blocks
+on each side. On the input side let $A$ be the remaining blocks whose
+second word is one of the three $F_1$ addresses. On the output side
+let $B$ be the remaining blocks whose first word is one of the three
+$F_7$ addresses. Both sets have size $t=3(N-1)$. Pairing each public
+$F_1$ address with each $F_2$ address produces nine distinct inputs.
+After the three true inputs have been removed, the six cross inputs
+form a set $I\subset A$. Similarly there are six cross outputs
+$J\subset B$.
+
+Require $\pi(I)\cap B=\varnothing$ and $\pi^{-1}(J)\cap A=\varnothing$
+in the remaining permutation $\pi$. Assign the six forward images
+first. They have $(m-t)_6$ safe choices in order, all outside $J$. The consumed inputs all belong to $A$, leaving $(m-t)_6$
+ordered safe choices for the six inverse images. Dividing by
+$(m)_{12}$ gives $C_N$. This event excludes a union of
+$12t-36=36(N-2)$ possible edges, each present with probability $1/m$.
+Thus $1-C_N\le36(N-2)/m$. If $N=4$ there are too few safe positions,
+so $C_N=0$ and the bound is trivial.
+
+\emph{Which ranks give the prescribed paths.}
+On these extensions a cross collar never finds an opposite outer
+word in the final public sets. Along the prescribed history the
+only private exterior writes are at the three true opposite inner
+cells. Each demand for a true forward pair is available after its
+$F_7$ read and each reverse demand after its $F_1$ read. Its
+opposite inner cell is then fresh. An immediate attempt or the added
+pass at the next read produces the same row distribution. Each row
+uses three ordinary exterior draws and one exterior value fixed by its
+certificate. No public middle query triggers a center group.
+
+For the first row both interior lookups are fresh for every candidate,
+so $Z=N^2$ and one rank gives the prescribed $(b,c)$. For the second,
+$F_3(a)$ pins $b'=b\oplus\Delta$. Its $F_4$ lookup is fresh.
+Reusing $c$ would require $d'=d\oplus\Delta$, excluded on $H$.
+All $N-1$ other choices have unit weight. A dyadic proposal for
+$Z=N-1$ has exactly one rejected value out of $N$, so each accepted
+rank has unconditional mass $(1-\eta_N)/(N-1)$.
+
+For the inverse row, $F_5(c)$ pins $b'$ and the old $F_4(b')$ forces
+$a'=a\oplus c\oplus c'$. The reverse destination $F_3(a')$ and its
+opposite inner cell $F_2(j)$ are fresh. The unique wire pair therefore
+has weight $N$ and the entire interval of $N$ ranks certifies it.
+The three pairs (total ranks, favorable ranks) are
+$(N^2,1),(N-1,1),(N,N)$. Counting a single rank on the last row would
+lose a factor of $N$.
+
+\emph{Projection to the public transcript.}
+The nine ordinary exterior replies cost $N^{-9}$. Combining the
+permutation and rank factors gives ideal mass at least
+\[
+ \frac{C_N}{(M)_3}\cdot N^{-9}\cdot\frac{1}{N^2}
+       \cdot\frac{1-\eta_N}{N-1}\cdot\frac{N}{N}
+\]
+for the prescribed augmented leaf. Dividing by $N^{-18}$ gives
+$r_N$. Distinct values of $b$ on a fixed public leaf give disjoint
+histories because the first certificate immutably sets $F_3(a)$.
+Summing gives the pointwise inequality. The real-side H bound yields
+the first inequality in \eqref{eq:upper}. For the second use
+$1-\gamma_N\le11/N$, $N^7\ge(N-1)(M)_3$ and the union bound on
+$1-C_N$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+Half-block bits $n$ & Deferred, exact TV (rounded) & Before inner, TV upper bound\\
+\midrule
+8  & $0.99609357$ & $0.16432617$\\
+10 & $0.99902343$ & $0.04391708$\\
+12 & $0.99975586$ & $0.01116694$\\
+14 & $0.99993896$ & $0.00280364$\\
+16 & $0.99998474$ & $0.00070166$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column rounds the first bound in \eqref{eq:upper} upward.
+At $n=12$, for example, the lower ratio on $H$ is $0.9914927$ to
+seven decimal places, and $H$ has real probability $0.9973175$.
+The resulting bound applies to every decision rule on this transcript.
+
+\section{Reconstructing four inconsistent public paths}\label{sec:paths}
+A path check compares the output obtained from public round values with
+a public permutation receipt for the same input. It can identify a
+specific incompatible commitment even when it reveals little about the
+distance between two complete transcript laws. We give the first
+incompatible commitments in four recorded executions of \ps.
+Appendix~\ref{app:traces} lists every public query and reply of the
+three twelve-bit executions. The ten-bit transcript is given below.
+
+\subhead{Two rows require different values at one $F_7$ address}
+In the twelve-bit experiment the observer first reads
+$t=F_4(0)$ and $v=F_4(1)$. For $\delta=t\oplus v\ne0$, the four paths
+start, in their numbered order, from middle pairs
+$(a,b)=(0,0),(\delta,0),(0,1),(\delta,1)$. Their $F_5$ addresses
+are $t,v,v,t$. The failing order exposes all four left collars
+before either of the two $F_5$ reads. The first three paths are checked
+as a group, then checked again together with the fourth.
+
+Suppose that $F_5(c)$ must serve two rows indexed by $b=0,1$.
+Write $(u,z_0),(u,z_1)$ for their prescribed physical images.
+For a reply $w$, the two rows require
+\[
+ F_7(u)=0\oplus w\oplus z_0,\qquad F_7(u)=1\oplus w\oplus z_1.
+\]
+Whenever $z_0\ne1\oplus z_1$, every choice of $w$ gives a conflict.
+In the table, the last pair gives the two concrete required $F_7$
+values after the fallback reply $w$.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Trial & Call & $c$ & $w$ & $u$ & $(z_0,z_1)$ & Required values & Bad row\\
+\midrule
+2100504 & 14 & 3980 & 3291 & 1264 & $(611,4086)$ & $(3768,812)$ & 3\\
+2101982 & 13 & 1401 & 3383 & 1381 & $(2880,2321)$ & $(1655,1063)$ & 4\\
+2102617 & 13 & 2784 & 876  & 2157 & $(3919,812)$  & $(3107,65)$  & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The group has empty support before the fallback. The first single-row
+attempt installs its required $F_7(u)$ privately. For the second row
+the forward attempt conflicts with that cell, and the reverse attempt
+conflicts with a public $F_2$ value. The observer's first construction
+query is call 33. Thus the incompatible far words enter through the
+simulator's permutation lookups. Trial 2100504 fails both nested
+statistics through row 3 alone. Each of the other two fails only
+through row 4. The three orders tested each yielded 4,999 nonzero
+shifts in 5,000 trials. All three failures occurred in the order that
+exposes the left collars first.
+
+Fix the unequal $F_4$ values and the left data before the first $F_5$
+reply. These data use ordinary draws independent of $P$. The four
+source pairs are distinct by invertibility of the left rounds.
+Given the first image of either predesignated pair of rows, there
+are $M-1$ choices for the other. Of the $N-1$ choices sharing $u$,
+one has the compatible far shift. Thus the probability of incompatible
+sharing is exactly $(N-2)/(M-1)$ per designated pair, and at most
+$2(N-2)/(M-1)$ for their union. This counts the two pairs fixed
+\emph{before} either group was evaluated.
+
+\subhead{Two ordinary draws hit pre-populated tables}
+Ten-bit trial 3209309 begins at call 0 with
+$P(782,822)=(715,146)$. Calls 1--12 return the following three cells
+per round, in order from left to right.
+\begin{center}
+\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Calls & Round & \multicolumn{3}{c}{Address $\mapsto$ reply}\\
+\midrule
+1--3   & $F_3$ & $932\mapsto1$   & $231\mapsto949$  & $188\mapsto215$\\
+4--6   & $F_4$ & $374\mapsto580$ & $1018\mapsto947$ & $558\mapsto761$\\
+7--9   & $F_5$ & $636\mapsto778$ & $266\mapsto331$  & $1000\mapsto20$\\
+10--12 & $F_6$ & $653\mapsto436$ & $261\mapsto757$  & $489\mapsto752$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\small
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+Call & Query & Reply & Implied wire or table constraint\\
+\midrule
+13 & $F_1(822)$ & 787 & $\ell=782\oplus787=29$\\
+14 & $F_7(715)$ & 407 & $d=146\oplus407=261$, hence $c=715\oplus757=62$\\
+15 & $F_2(29)$ & 471 & $a=822\oplus471=737$\\
+16 & $F_3(737)$ & 363 & $b=29\oplus363=374$, hence $c=737\oplus580=165$\\
+17 & $F_4(374)$ & 580 & Repeats the value from call 4\\
+18 & $F_5(165)$ & 179 & The forced group has empty support and falls back\\
+19 & $F_6(261)$ & 757 & Repeats the value from call 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+Calls 14 and 16 both draw from the full 1,024-word support. The first
+hits a preset $F_6$ address, and the second a preset $F_4$ address.
+The path is incompatible as soon as call 16 fixes $165\ne62$.
+At each fresh full-width draw the conditional probability of hitting
+the three identified addresses is at most $3/N$. Exposing the draws
+in order bounds this two-hit mechanism by $9/N^2$. The bound is
+specific to the preset sets and the ordinary-draw branches.
+
+In the revised policy the opposite demand exists before $F_2(29)$
+is read, because the right collar at $F_7(715),F_6(261)$ and the
+opposite $F_1(822)$ are already public. The new pass clears this
+trial. Replaying the two sets of 10,000 ten-bit trials and the
+three sets of 5,000 twelve-bit trials leaves precisely the three
+twelve-bit failures above. Their conflicting constraints arise at
+$F_5$.
+
+\subhead{Paired regression on sixteen-path workloads}
+A separate grid alternates forward and inverse records and checks sixteen
+complete public paths per trial. In the bulk order the observer collects
+the construction records before the path checks. The interleaved order
+also uses middle queries in choosing those records. Both policies
+receive the same seed cohort in each comparison. The experiment retains
+the original policy order on a shared lazy permutation so that previously
+recorded receipts can be reproduced. The following counts are trials
+with at least one inconsistent path.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Bits & Trials & Deferred & Before inner & Cleared & Introduced\\
+\midrule
+8  & 20,000 & 2,170 & 2,194 & 749 & 773\\
+10 & 40,000 & 4 & 4 & 0 & 0\\
+12 & 20,000 & 0 & 0 & 0 & 0\\
+14 & 20,000 & 0 & 0 & 0 & 0\\
+16 & 20,000 & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The eight-bit increase of 24 conceals changes in both directions.
+The same path failed for both policies in each of the four ten-bit
+trials. The 60,000 higher-width trials had zero public path mismatches.
+These are fixed-workload observations. A path check can pass on every
+observed row while its transcript still has the likelihood deficit of
+Theorem~\ref{thm:main}.
+
+\section{Verification and conclusion}
+The finite checks use two descriptions of the oracle experiment. For
+$N=2,4$ one program enumerates all $N^{3N}$ triples of middle functions.
+A second program assigns the $F_3$ values at the observed addresses,
+then counts the forced cells of $F_4,F_5$, rejecting inconsistent
+assignments. They agree on all 20 and 3,152 possible three-query
+leaves, respectively, including leaves with zero real probability.
+At $N=2$, enumeration of all 24 ideal permutations also gives the ideal
+law. At $N=4$ the recovered three-query distance is $74/105$ and the
+two-query optimum is $11/60$.
+
+The conditioned replay draws 140,000 real diagrams across seven widths.
+For each of the 106,141 choices with a regular real diagram and a clean
+permutation extension it recovers the three rank intervals of
+Theorem~\ref{thm:repair}, including both endpoints. It does this for two
+schedules and two implementations of the detector and rank decoder,
+which share the center sweep. A separate check compares 786,432 exterior
+replies across the six deferred variants with an independent lazy-table
+description using the same exterior words. The probability bound comes
+from counting the extensions and ranks. Frequencies in the conditioned
+replay measure the branches exercised by that check.
+
+The Lean~4 development checks 56 named theorems with no axiom
+dependencies. It proves the Feistel identities, the finite
+difference-kernel atom counts, support and overlap identities, the
+H-coefficient and projection inequalities, and counting lemmas for
+sampling without replacement and capped ranks. The identification of
+the executable policy with the probability model, including the queue
+behavior and the three successive rank normalizers, is an analytic
+argument in Theorem~\ref{thm:repair}. The C++ and Python checks exercise
+these branches and independently reconstruct the recorded path
+failures.
+
+\subhead{Conclusion}
+The six deferred \tw{} policies admit an exact simulator-class
+separation with three construction queries. Their exterior independence
+lets a public observer apply the classical inverse test to the middle
+three rounds. The \bi{} refinement gives the same observer a
+vanishing transcript distance at the same worst-case permutation-query
+cost. Its full indifferentiability security against unrestricted adaptive
+observers remains open. One unresolved case is a history in which
+several eligible rows compete for a cell that the next public reply will
+commit. In such a history a proof must account for which demand wins
+and for the probability of all hidden choices yielding that reply.
+
+\subhead{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the
+seven-round Feistel simulator-separation problem, directed the proof
+strategy, and take responsibility for the content of the paper.
+AI assistants (Codex and Antigravity) contributed to proof exploration,
+verification scripting, Lean 4 formalization, and manuscript drafting.
+
+\begin{thebibliography}{10}
+
+\bibitem{ds}
+Yuanxi Dai and John Steinberger.
+\doi{10.1007/978-3-662-53018-4_4}{Indifferentiability of 8-round Feistel
+networks}. In \emph{Advances in Cryptology---CRYPTO 2016, Part I},
+LNCS 9814, pp.~95--120. Springer, 2016.
+
+\bibitem{hkt}
+Thomas Holenstein, Robin K\"unzler and Stefano Tessaro.
+\doi{10.1145/1993636.1993650}{The equivalence of the random oracle model
+and the ideal cipher model, revisited}. In \emph{Proceedings of the
+43rd Annual ACM Symposium on Theory of Computing}, pp.~89--98. ACM, 2011.
+
+\bibitem{knudsen}
+Lars R. Knudsen.
+\doi{10.1007/s00145-002-9839-y}{The security of Feistel ciphers with six
+rounds or less}. \emph{Journal of Cryptology}, 15(3), 207--222, 2002.
+
+\bibitem{lr}
+Michael Luby and Charles Rackoff.
+\doi{10.1137/0217022}{How to construct pseudorandom permutations from
+pseudorandom functions}. \emph{SIAM Journal on Computing}, 17(2),
+373--386, 1988.
+
+\bibitem{mrh}
+Ueli Maurer, Renato Renner and Clemens Holenstein.
+\doi{10.1007/978-3-540-24638-1_2}{Indifferentiability, impossibility
+results on reductions, and applications to the random oracle methodology}.
+In \emph{Theory of Cryptography---TCC 2004}, LNCS 2951, pp.~21--39.
+Springer, 2004.
+
+\bibitem{nandi}
+Mridul Nandi.
+\href{https://gapsworkshop.github.io/gaps2025/assets/talks/mridul.pdf}{Indifferentiability
+of 6-round Luby-Rackoff}. GAPS workshop lecture, Nanyang Technological
+University, Singapore, September 3, 2025.
+
+\bibitem{patarin}
+Jacques Patarin.
+\doi{10.1007/978-3-642-04159-4_21}{The \textquotedblleft Coefficients H\textquotedblright{} technique}.
+In \emph{Selected Areas in Cryptography---SAC 2008}, LNCS 5381,
+pp.~328--345. Springer, 2009.
+
+\bibitem{paul}
+Sayantan Paul.
+\href{https://digitalcommons.isical.ac.in/doctoral-theses/662/}{\emph{Indifferentiability
+Analysis of Symmetric Key Ciphers}}. PhD thesis, Indian Statistical
+Institute, July 2025.
+
+\end{thebibliography}
+\clearpage
+\appendix
+\section{Public replay of the twelve-bit failures}\label{app:traces}
+Each column below is one complete execution, in decimal notation.
+A round entry gives address $\mapsto$ reply. Calls 1--4 establish the
+two $F_4$ values and the two source $F_3$ values. Calls 5--12 expose
+all four left collars. Calls 13 and 14 read the shared $F_5$ cells.
+The conflicting call is 14 in the first column and 13 in the other two.
+The next eighteen calls recover the exterior endpoints of rows 1--3.
+\begin{center}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rc@{\hspace{9pt}}ccc@{}}\toprule
+Call & Oracle & Trial 2100504 & Trial 2101982 & Trial 2102617\\\midrule
+1 & $F_4$ & $0\mapsto3537$ & $0\mapsto1401$ & $0\mapsto2784$\\
+2 & $F_4$ & $1\mapsto3980$ & $1\mapsto3746$ & $1\mapsto722$\\
+3 & $F_3$ & $0\mapsto3035$ & $0\mapsto2133$ & $0\mapsto935$\\
+4 & $F_3$ & $605\mapsto2365$ & $3035\mapsto2168$ & $2098\mapsto1891$\\
+\addlinespace[2pt]
+5 & $F_2$ & $3035\mapsto906$ & $2133\mapsto491$ & $935\mapsto2605$\\
+6 & $F_1$ & $906\mapsto3677$ & $491\mapsto2447$ & $2605\mapsto1480$\\
+7 & $F_2$ & $2364\mapsto2323$ & $2169\mapsto3367$ & $1890\mapsto3841$\\
+8 & $F_1$ & $2894\mapsto2880$ & $1788\mapsto2393$ & $1843\mapsto3484$\\
+9 & $F_2$ & $2365\mapsto208$ & $2168\mapsto1817$ & $1891\mapsto409$\\
+10 & $F_1$ & $653\mapsto1808$ & $3266\mapsto1780$ & $2475\mapsto858$\\
+11 & $F_2$ & $3034\mapsto2452$ & $2132\mapsto2990$ & $934\mapsto4070$\\
+12 & $F_1$ & $2452\mapsto22$ & $2990\mapsto2501$ & $4070\mapsto215$\\
+\addlinespace[2pt]
+13 & $F_5$ & $3537\mapsto3714$ & $1401\mapsto3383$ & $2784\mapsto876$\\
+14 & $F_5$ & $3980\mapsto3291$ & $3746\mapsto289$ & $722\mapsto3268$\\
+\addlinespace[2pt]
+15 & $F_3$ & $0\mapsto3035$ & $0\mapsto2133$ & $0\mapsto935$\\
+16 & $F_5$ & $3537\mapsto3714$ & $1401\mapsto3383$ & $2784\mapsto876$\\
+17 & $F_2$ & $3035\mapsto906$ & $2133\mapsto491$ & $935\mapsto2605$\\
+18 & $F_6$ & $3714\mapsto1946$ & $3383\mapsto28$ & $876\mapsto653$\\
+19 & $F_1$ & $906\mapsto3677$ & $491\mapsto2447$ & $2605\mapsto1480$\\
+20 & $F_7$ & $2635\mapsto1813$ & $1381\mapsto1655$ & $2157\mapsto3107$\\
+\addlinespace[2pt]
+21 & $F_3$ & $605\mapsto2365$ & $3035\mapsto2168$ & $2098\mapsto1891$\\
+22 & $F_5$ & $3980\mapsto3291$ & $3746\mapsto289$ & $722\mapsto3268$\\
+23 & $F_2$ & $2365\mapsto208$ & $2168\mapsto1817$ & $1891\mapsto409$\\
+24 & $F_6$ & $3291\mapsto2940$ & $289\mapsto533$ & $3268\mapsto2912$\\
+25 & $F_1$ & $653\mapsto1808$ & $3266\mapsto1780$ & $2475\mapsto858$\\
+26 & $F_7$ & $1264\mapsto3768$ & $3255\mapsto3290$ & $2482\mapsto2790$\\
+\addlinespace[2pt]
+27 & $F_3$ & $0\mapsto3035$ & $0\mapsto2133$ & $0\mapsto935$\\
+28 & $F_5$ & $3980\mapsto3291$ & $3746\mapsto289$ & $722\mapsto3268$\\
+29 & $F_2$ & $3034\mapsto2452$ & $2132\mapsto2990$ & $934\mapsto4070$\\
+30 & $F_6$ & $3290\mapsto2126$ & $288\mapsto3332$ & $3269\mapsto2968$\\
+31 & $F_1$ & $2452\mapsto22$ & $2990\mapsto2501$ & $4070\mapsto215$\\
+32 & $F_7$ & $1986\mapsto941$ & $934\mapsto2898$ & $2378\mapsto3364$\\
+\bottomrule\end{tabular}\end{center}
+The three values of $\delta=F_4(0)\oplus F_4(1)$ are $605$, $3035$,
+and $2098$, in column order. For example, in the first trial row 3
+has $a=0,b=1,c=3980$. Call 28 gives $d=1\oplus3291=3290$,
+and call 30 gives $u=3980\oplus2126=1986$. The value at call 32
+then fixes its final word as $3290\oplus941=3959$.
+\clearpage
+\subsection*{Permutation receipts and the fourth path}
+A construction entry gives input $\to$ output. Calls 33--35 check the
+first three rows against $P$. Calls 36--48 are the observer's additional
+lookups on combinations of already public exterior cells. Calls 49--54
+expose the fourth path, and call 55 checks its permutation receipt.
+\begin{center}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rc@{\hspace{9pt}}ccc@{}}\toprule
+Call & Oracle & Trial 2100504 & Trial 2101982 & Trial 2102617\\\midrule
+33 & $P$ & $(1414,906)\to(2635,2455)$ & $(474,491)\to(1381,2880)$ & $(1647,2605)\to(2157,3919)$\\
+34 & $P$ & $(3629,653)\to(1264,611)$ & $(3724,3266)\to(3255,3579)$ & $(1081,2475)\to(2482,1570)$\\
+35 & $P$ & $(3020,2452)\to(1264,4086)$ & $(401,2990)\to(934,2674)$ & $(881,4070)\to(2378,481)$\\
+\addlinespace[2pt]
+36 & $P$ & $(3629,653)\to(1264,611)$ & $(474,491)\to(1381,2880)$ & $(253,2475)\to(4073,2037)$\\
+37 & $P$ & $(3275,653)\to(3993,3546)$ & $(503,491)\to(259,2177)$ & $(1081,2475)\to(2482,1570)$\\
+38 & $P$ & $(1888,906)\to(2948,3648)$ & $(3745,3266)\to(1421,2454)$ & $(1647,2605)\to(2157,3919)$\\
+39 & $P$ & $(1414,906)\to(2635,2455)$ & $(3724,3266)\to(3255,3579)$ & $(683,2605)\to(1521,1958)$\\
+40 & $P$ & $(3629,653)\to(1264,611)$ & $(475,491)\to(4020,4051)$ & $(252,2475)\to(1660,3032)$\\
+41 & $P$ & $(3274,653)\to(1584,806)$ & $(474,491)\to(1381,2880)$ & $(253,2475)\to(4073,2037)$\\
+42 & $P$ & $(3275,653)\to(3993,3546)$ & $(503,491)\to(259,2177)$ & $(1081,2475)\to(2482,1570)$\\
+43 & $P$ & $(1888,906)\to(2948,3648)$ & $(401,2990)\to(934,2674)$ & $(1646,2605)\to(2932,2071)$\\
+44 & $P$ & $(1415,906)\to(1452,3289)$ & $(400,2990)\to(981,3725)$ & $(1647,2605)\to(2157,3919)$\\
+45 & $P$ & $(1414,906)\to(2635,2455)$ & $(445,2990)\to(3223,1175)$ & $(683,2605)\to(1521,1958)$\\
+46 & $P$ & $(2347,2452)\to(1860,1588)$ & $(3744,3266)\to(1188,1152)$ & $(881,4070)\to(2378,481)$\\
+47 & $P$ & $(3020,2452)\to(1264,4086)$ & $(3745,3266)\to(1421,2454)$ & $(880,4070)\to(1015,2841)$\\
+48 & $P$ & $(3021,2452)\to(2099,2550)$ & $(3724,3266)\to(3255,3579)$ & $(1972,4070)\to(1053,941)$\\
+\addlinespace[2pt]
+49 & $F_3$ & $605\mapsto2365$ & $3035\mapsto2168$ & $2098\mapsto1891$\\
+50 & $F_5$ & $3537\mapsto3714$ & $1401\mapsto3383$ & $2784\mapsto876$\\
+51 & $F_2$ & $2364\mapsto2323$ & $2169\mapsto3367$ & $1890\mapsto3841$\\
+52 & $F_6$ & $3715\mapsto1843$ & $3382\mapsto586$ & $877\mapsto3037$\\
+53 & $F_1$ & $2894\mapsto2880$ & $1788\mapsto2393$ & $1843\mapsto3484$\\
+54 & $F_7$ & $2786\mapsto2087$ & $1843\mapsto2077$ & $317\mapsto3402$\\
+\addlinespace[2pt]
+55 & $P$ & $(636,2894)\to(2786,1700)$ & $(288,1788)\to(1381,2321)$ & $(2814,1843)\to(2157,812)$\\
+\bottomrule\end{tabular}\end{center}
+\subhead{Independent endpoint check}
+For each of the four middle pairs, propagate to the left by
+$x_{i-1}=x_{i+1}\oplus F_i(x_i)$ and to the right by
+$x_{i+1}=x_{i-1}\oplus F_i(x_i)$ using only returned values.
+The resulting exceptional rows are as follows.
+\begin{center}\small
+\begin{tabular}{@{}rrccc@{}}\toprule
+Trial & Row & Input & From round values & From $P$\\\midrule
+2100504 & 3 & $(3020,2452)$ & $(1986,3959)$ & $(1264,4086)$\\
+2101982 & 4 & $(288,1788)$ & $(1843,1323)$ & $(1381,2321)$\\
+2102617 & 4 & $(2814,1843)$ & $(317,3623)$ & $(2157,812)$\\
+\bottomrule\end{tabular}\end{center}
+The other three rows in each column agree with their receipts.
+\end{document}

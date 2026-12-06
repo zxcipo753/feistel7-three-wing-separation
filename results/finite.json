@@ -1,0 +1,17 @@
+{
+  "2": {
+    "function_triples": 64,
+    "positive_and_zero_real_leaves_checked": 20,
+    "three_tv": "1/6",
+    "two_same": "1/6",
+    "two_different": "1/12",
+    "complete_ideal_permutations": 24
+  },
+  "4": {
+    "function_triples": 16777216,
+    "positive_and_zero_real_leaves_checked": 3152,
+    "three_tv": "74/105",
+    "two_same": "11/60",
+    "two_different": "41/240"
+  }
+}

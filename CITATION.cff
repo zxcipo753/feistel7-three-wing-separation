@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the preferred citation below."
+title: "A Three-Query Simulator Separation for Seven-Round Feistel"
+version: "1.0.0"
+date-released: 2026-12-07
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+repository-code: "https://github.com/zxcipo753/feistel7-three-wing-separation"
+url: "https://github.com/zxcipo753/feistel7-three-wing-separation/releases/tag/v1.0.0"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Feistel networks
+  - indifferentiability
+  - simulator separation
+  - H-coefficients
+  - total variation distance
+preferred-citation:
+  type: unpublished
+  title: "A Three-Query Simulator Separation for Seven-Round Feistel"
+  authors:
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  version: "1.0.0"
+  url: "https://github.com/zxcipo753/feistel7-three-wing-separation/releases/tag/v1.0.0"

@@ -1,0 +1,29 @@
+{
+  "title": "A Three-Query Simulator Separation for Seven-Round Feistel",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-07",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>For six deferred seven-round Feistel simulator policies, two forward construction queries, one inverse construction query and at most twelve exterior round queries give exact public-transcript total variation 1 - (N<sup>3</sup> - 2)/[(N<sup>2</sup> - 1)(N<sup>2</sup> - 2)] for half-block alphabet size N &ge; 4. With at most two adaptive construction queries and exterior access, the optimum is 1/N - 1/(N<sup>2</sup> - 1).</p><p>Completing a pending path before its opposite inner reply preserves a worst-case bound of 49Q<sup>2</sup>/4 physical permutation queries for Q distinct public round addresses. For the specified three-query observer, pointwise transcript estimates give total variation at most 0.011167 at 12 bits and 0.000702 at 16 bits. The refined simulator's full indifferentiability security against unrestricted adaptive observers remains open.</p>",
+  "keywords": [
+    "Feistel networks",
+    "indifferentiability",
+    "simulator separation",
+    "H-coefficient technique",
+    "total variation distance"
+  ],
+  "license": "cc-by-4.0",
+  "language": "eng"
+}

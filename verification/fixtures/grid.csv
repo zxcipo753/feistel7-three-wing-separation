@@ -1,0 +1,13 @@
+bits,first,mode,policy,trials,mismatch_trials,mismatch_paths
+8,810000,bulk,private_after_source,10000,149,150
+8,810000,interleaved,private_after_source,10000,2021,2204
+10,810000,bulk,private_after_source,10000,1,1
+10,810000,interleaved,private_after_source,10000,1,1
+10,1200000,bulk,private_after_source,10000,1,1
+10,1200000,interleaved,private_after_source,10000,1,1
+12,1200000,bulk,private_after_source,10000,0,0
+12,1200000,interleaved,private_after_source,10000,0,0
+14,1200000,bulk,private_after_source,10000,0,0
+14,1200000,interleaved,private_after_source,10000,0,0
+16,1200000,bulk,private_after_source,10000,0,0
+16,1200000,interleaved,private_after_source,10000,0,0

@@ -1,0 +1,4 @@
+bits,order,policy,distinct_shifts,three_match,four_match
+12,centre,private_after_source,4999,4999,4999
+12,rowwise,private_after_source,4999,4999,4999
+12,preleft,private_after_source,4999,4998,4996
